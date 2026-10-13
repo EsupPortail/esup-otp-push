@@ -5,7 +5,7 @@
  * @format
  */
 
-import React, {useState, useEffect, useCallback, useRef} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {
   StyleSheet,
   Text,
@@ -23,6 +23,65 @@ import {Swipeable} from 'react-native-gesture-handler';
 import {useNfcStore} from '../stores/useNfcStore';
 import { useAppLifecycle } from '../hooks/useAppLifecycle';
 import { canNfcStart, checkNfc, howToEnable } from '../utils/nfcUtils';
+
+const NfcEstablishmentItem = ({establishment, onDelete, onScan}) => {
+  const {colors} = useTheme();
+  const swipeableRef = useRef(null);
+  const longPressRef = useRef(false);
+
+  const closeActions = () => swipeableRef.current?.close();
+
+  const renderRightActions = () => (
+    <View style={[styles.actions, {backgroundColor: colors.card}]}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={`Supprimer ${establishment.etablissement}`}
+        style={styles.deleteButton}
+        onPress={() => {
+          closeActions();
+          onDelete();
+        }}>
+        <Icon name="delete" size={20} color="#fff" />
+        <Text style={styles.deleteText}>Supprimer</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  return (
+    <Swipeable
+      ref={swipeableRef}
+      renderRightActions={renderRightActions}
+      containerStyle={styles.swipeable}
+      overshootRight={false}>
+      <TouchableOpacity
+        accessibilityActions={[{name: 'delete', label: 'Supprimer'}]}
+        accessibilityLabel={establishment.etablissement}
+        accessibilityRole="button"
+        onAccessibilityAction={({nativeEvent}) => {
+          if (nativeEvent.actionName === 'delete') onDelete();
+        }}
+        onLongPress={() => {
+          longPressRef.current = true;
+          swipeableRef.current?.openRight();
+        }}
+        onPress={() => {
+          if (longPressRef.current) return;
+          onScan();
+        }}
+        onPressOut={() => {
+          setTimeout(() => {
+            longPressRef.current = false;
+          }, 0);
+        }}
+        delayLongPress={400}
+        style={[styles.establishmentButton, {backgroundColor: colors.secondary}]}>
+        <Text numberOfLines={1} style={styles.establishmentText}>
+          {establishment.etablissement}
+        </Text>
+      </TouchableOpacity>
+    </Swipeable>
+  );
+};
 
 function NfcScreen({withoutAddButton, containerStyle}) {
   const {colors} = useTheme();
@@ -63,37 +122,15 @@ function NfcScreen({withoutAddButton, containerStyle}) {
     removeEstablishment(url);
     console.log('Établissement supprimé, url:', url);
   };
-  /**
-   * Permet de définir les actions à afficher sur la droite d'un élément de la liste
-   */
-  const renderRightActions = url => (
-    <TouchableOpacity
-      style={[styles.deleteButton, {backgroundColor: 'red'}]}
-      onPress={() => deleteEstablishment(url)}>
-      <Icon name="delete" size={24} color="#fff" />
-    </TouchableOpacity>
-  );
-  /**
-   * Permet de définir le contenu d'un élément de la liste
-   */
-  const renderItem = useCallback(
-    ({item}) => (
-      <Swipeable renderRightActions={() => renderRightActions(item.url)}>
-        <TouchableOpacity
-          style={[
-            styles.establishmentButton,
-            {backgroundColor: colors.secondary},
-          ]}
-          onPress={async () => {
-            const canStart = await canNfcStart();
-            //if (!canStart) return;
-            scanTagForEstablishment(item.url, item.numeroId, canStart);
-          }}>
-          <Text style={styles.establishmentText}>{item.etablissement}</Text>
-        </TouchableOpacity>
-      </Swipeable>
-    ),
-    [colors, establishments],
+  const renderItem = ({item}) => (
+    <NfcEstablishmentItem
+      establishment={item}
+      onDelete={() => deleteEstablishment(item.url)}
+      onScan={async () => {
+        const canStart = await canNfcStart();
+        scanTagForEstablishment(item.url, item.numeroId, canStart);
+      }}
+    />
   );
 
   // En cours de vérification
@@ -166,21 +203,35 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   establishmentButton: {
-    padding: 15,
-    borderRadius: 8,
-    marginVertical: 5,
+    justifyContent: 'center',
+    minHeight: 56,
+    paddingHorizontal: 15,
   },
   establishmentText: {
     fontSize: 16,
+    fontWeight: '600',
     textAlign: 'center',
     color: '#fff',
   },
+  swipeable: {
+    borderRadius: 12,
+    marginVertical: 4,
+    overflow: 'hidden',
+  },
+  actions: {
+    flexDirection: 'row',
+  },
   deleteButton: {
-    justifyContent: 'center',
     alignItems: 'center',
-    width: 60,
-    borderRadius: 8,
-    marginVertical: 5,
+    backgroundColor: '#B42318',
+    gap: 6,
+    justifyContent: 'center',
+    width: 92,
+  },
+  deleteText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '600',
   },
   emptyText: {
     fontSize: 16,
