@@ -31,6 +31,12 @@ const getTimeToNextPeriod = () => {
   return period - secondsElapsed;
 };
 
+const TotpSeparator = () => {
+  const {colors} = useTheme();
+
+  return <View style={[styles.separator, {backgroundColor: colors.border}]} />;
+};
+
 // Component
 const TotpScreen = ({withoutAddButton, containerStyle}) => {
   const {colors} = useTheme();
@@ -155,9 +161,7 @@ const TotpScreen = ({withoutAddButton, containerStyle}) => {
               Aucun TOTP configuré
             </Text>
           }
-          ItemSeparatorComponent={() => (
-            <View style={[styles.separator, {borderColor: 'grey'}]} />
-          )}
+          ItemSeparatorComponent={TotpSeparator}
         />
       </View>
       <Modal
@@ -218,11 +222,9 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   separator: {
-    borderWidth: 1,
-    borderRadius: 1,
-    marginLeft: 12,
-    marginRight: 70,
-    borderStyle: 'dotted',
+    height: 1,
+    marginHorizontal: 16,
+    opacity: 0.55,
   },
   headerLeft: {
     flexDirection: 'row',
