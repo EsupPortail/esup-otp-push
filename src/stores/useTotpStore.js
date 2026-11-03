@@ -20,6 +20,20 @@ export const useTotpStore = create((set, get) => ({
     set({ totpObjects: updated });
   },
 
+  renameTotp: (key, name) => {
+    const current = get().totpObjects;
+    const trimmedName = name?.trim();
+
+    if (!current[key] || !trimmedName) return;
+
+    const updated = {
+      ...current,
+      [key]: {...current[key], name: trimmedName},
+    };
+    storage.set('totpObjects', JSON.stringify(updated));
+    set({totpObjects: updated});
+  },
+
   removeTotp: (key) => {
     const current = get().totpObjects;
 
