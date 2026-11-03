@@ -22,7 +22,7 @@ export const nfcSessionManager = {
 
   async getTag() {
     try {
-      const tag = await NfcManager.getTag();
+      const tag = await NfcManager.getTag({readNdef: false});
       console.log('📶 Tag détecté:', tag);
       return tag;
     } catch (err) {

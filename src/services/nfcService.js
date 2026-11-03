@@ -63,7 +63,7 @@ export async function desfireRead(cardId, etablissementUrl, numeroId) {
   try {
     console.log('Starting communication with Desfire tag');
 
-    let tag = await NfcManager.getTag();
+    let tag = await NfcManager.getTag({readNdef: false});
 
     while (true) {
       let response = await desfireHttpRequestAsync(
