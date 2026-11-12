@@ -19,7 +19,7 @@ import {
 } from '../services/nfcService';
 import {useTheme} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import {Swipeable} from 'react-native-gesture-handler';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import {useNfcStore} from '../stores/useNfcStore';
 import { useAppLifecycle } from '../hooks/useAppLifecycle';
 import { canNfcStart, checkNfc, howToEnable } from '../utils/nfcUtils';

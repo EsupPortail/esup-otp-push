@@ -11,7 +11,8 @@ import {
 } from 'react-native';
 import {useTheme} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import {Swipeable, GestureHandlerRootView} from 'react-native-gesture-handler';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import {storage} from '../utils/storage';
 import {desync, getName} from '../services/auth';
 import {useOtpServersStore} from '../stores/useOtpServersStore';
