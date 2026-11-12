@@ -58,7 +58,7 @@ const RenderTotp = ({item, code, onDelete, onRename}) => {
       containerStyle={styles.swipeable}
       overshootRight={false}>
       <TouchableOpacity
-      activeOpacity={1}
+        activeOpacity={1}
         accessibilityActions={[
           {name: 'rename', label: 'Renommer'},
           {name: 'delete', label: 'Supprimer'},

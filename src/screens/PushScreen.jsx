@@ -47,6 +47,7 @@ const PushServerItem = ({name, onDelete}) => {
       containerStyle={styles.swipeable}
       overshootRight={false}>
       <TouchableOpacity
+        activeOpacity={1}
         accessibilityActions={[{name: 'delete', label: 'Supprimer'}]}
         accessibilityLabel={name}
         accessibilityRole="button"

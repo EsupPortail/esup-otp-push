@@ -54,6 +54,7 @@ const NfcEstablishmentItem = ({establishment, onDelete, onScan}) => {
       containerStyle={styles.swipeable}
       overshootRight={false}>
       <TouchableOpacity
+        activeOpacity={1}
         accessibilityActions={[{name: 'delete', label: 'Supprimer'}]}
         accessibilityLabel={establishment.etablissement}
         accessibilityRole="button"
