@@ -299,6 +299,7 @@ export const ManagerChooser = () => {
               enabled={!!manager.action}
             >
               <TouchableOpacity
+                activeOpacity={1}
                 style={[styles.card, { backgroundColor: '#284758' }]}
                 onPress={() => {
                   browserManager.setUrl(manager.url);
