@@ -21,6 +21,7 @@ import useAccessibilityCheck from '../hooks/useAccessibilityCheck';
 import Animated, { interpolate } from 'react-native-reanimated';
 import DeviceInfo from 'react-native-device-info';
 import { activationNfc } from '../services/deeplinkAuthService';
+import { handleEsupNfcDeeplink as processEsupNfcDeeplink } from '../utils/esupNfcDeeplink';
 
 const ESUPNFC_DEEPLINK_ID = 'esupnfc_deeplink';
 
@@ -57,28 +58,6 @@ const detectEsupNfcDeeplinkScript = `
     return true;
   })();
 `;
-
-const parseEsupNfcDeeplink = href => {
-  const normalizedHref = href?.replace(/&amp;/g, '&');
-
-  if (!normalizedHref?.startsWith('esupauth://app/auth/esupnfc')) {
-    return null;
-  }
-
-  const query = normalizedHref.split('?')[1];
-  if (!query) return null;
-
-  const params = new URLSearchParams(query);
-  const numeroId = params.get('numeroId');
-  const url = params.get('url');
-  const etablissement = params.get('etablissement');
-
-  if (!numeroId || !url || !etablissement) {
-    return null;
-  }
-
-  return {numeroId, url, etablissement};
-};
 
 export default function BrowserBottomSheet() {
   const {colors} = useTheme();
@@ -134,31 +113,17 @@ export default function BrowserBottomSheet() {
   }, [visible]);
 
   const handleEsupNfcDeeplink = async href => {
-    const nfcInfos = parseEsupNfcDeeplink(href);
-    if (!nfcInfos) return false;
-
-    const deeplinkKey = `${nfcInfos.url}|${nfcInfos.numeroId}`;
-    if (nfcDeeplinkInProgress.current) {
-      return true;
-    }
-
-    if (lastNfcDeeplink.current === deeplinkKey) {
-      return true;
-    }
-
-    nfcDeeplinkInProgress.current = true;
-    lastNfcDeeplink.current = deeplinkKey;
-
     try {
-      await activationNfc(nfcInfos);
+      return await processEsupNfcDeeplink({
+        href,
+        inProgressRef: nfcDeeplinkInProgress,
+        lastDeeplinkRef: lastNfcDeeplink,
+        activate: activationNfc,
+      });
     } catch (error) {
       console.error('[BrowserBottomSheet] Erreur activation NFC deeplink:', error);
-      lastNfcDeeplink.current = null;
-    } finally {
-      nfcDeeplinkInProgress.current = false;
+      return true;
     }
-
-    return true;
   };
 
   const handleWebViewMessage = event => {
