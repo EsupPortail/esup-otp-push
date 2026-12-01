@@ -16,7 +16,6 @@ import { getSyncStatus } from '../utils/getSyncStatus';
 import { getDomainFromBaseUrl, syncHandlers } from '../services/browserService';
 import {ScrollView} from 'react-native-gesture-handler';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { allManagers } from '../data/managerData';
 import { browserManager } from '../stores/useBrowserStore';
 import { useManagersStore } from '../stores/useManagersStore';
 import { showToast } from '../services/auth';
@@ -238,7 +237,7 @@ export const ManagerChooser = () => {
 
   useEffect(() => {
     loadManagers();
-  }, []);
+  }, [loadManagers]);
 
   const filteredManagers = useMemo(() => {
     const q = search.trim().toLowerCase();
